@@ -3,7 +3,7 @@
 ========================================================= */
 
 const API_URL =
-    "https://script.google.com/macros/s/AKfycbxtaBu6G6SmrCZEruacs1Eh4jcItsyseDt4O77hz2jau6dnACI0Yk8yTB3bcbCMTarl/exec";
+    "https://script.google.com/macros/s/AKfycbygkxhMUNQx1y2rx-Vp6i1uEx8qulcaab-Fbk-NEXHT4QSBob4RSFRtsLPJ3pFmqLXA/exec";
 
 
 /* =========================================================
@@ -98,36 +98,31 @@ const clearImageButton =
 
 
 /* =========================================================
-   PAGE / LOGIN STATE
+   PAGE STATE
 ========================================================= */
-
-/*
- * अभी temporary frontend login रखा गया है।
- *
- * IMPORTANT:
- * Production में username/password यहाँ
- * नहीं रखना है।
- *
- * बाद में यही हिस्सा Apps Script login API
- * से connect होगा।
- */
-
-const DEMO_USERNAME = "source_a";
-const DEMO_PASSWORD = "123456";
-
 
 function showLoginPage() {
 
-    loginPage.classList.remove("hidden");
-    formPage.classList.add("hidden");
+    loginPage.classList.remove(
+        "hidden"
+    );
+
+    formPage.classList.add(
+        "hidden"
+    );
 
 }
 
 
 function showFormPage() {
 
-    loginPage.classList.add("hidden");
-    formPage.classList.remove("hidden");
+    loginPage.classList.add(
+        "hidden"
+    );
+
+    formPage.classList.remove(
+        "hidden"
+    );
 
 }
 
@@ -141,7 +136,7 @@ document.addEventListener(
     () => {
 
         /*
-         * Saved login check
+         * Check saved login state
          */
 
         const loggedIn =
@@ -150,11 +145,32 @@ document.addEventListener(
             );
 
 
-        if (loggedIn === "true") {
+        if (
+            loggedIn === "true" &&
+            sessionStorage.getItem(
+                "sourceId"
+            )
+        ) {
 
             showFormPage();
 
         } else {
+
+            /*
+             * Invalid/incomplete session
+             */
+
+            sessionStorage.removeItem(
+                "loggedIn"
+            );
+
+            sessionStorage.removeItem(
+                "sourceId"
+            );
+
+            sessionStorage.removeItem(
+                "username"
+            );
 
             showLoginPage();
 
@@ -166,6 +182,7 @@ document.addEventListener(
          */
 
         loadTheme();
+
 
         /*
          * Headline counter
@@ -183,104 +200,266 @@ document.addEventListener(
 
 loginForm.addEventListener(
     "submit",
-    async (event) => {
-
-        event.preventDefault();
-
-
-        const username =
-            document
-                .getElementById("username")
-                .value
-                .trim();
-
-        const password =
-            passwordInput.value;
+    loginUser
+);
 
 
-        loginMessage.textContent = "";
-        loginMessage.className =
-            "login-message";
+async function loginUser(event) {
+
+    event.preventDefault();
 
 
-        loginButton.disabled = true;
-        loginButton.textContent =
-            "Logging in...";
+    const username =
+        document
+            .getElementById("username")
+            .value
+            .trim();
 
 
-        try {
-
-            /*
-             * अभी DEMO LOGIN
-             *
-             * Google Apps Script login
-             * बाद में यहाँ आएगा।
-             */
-
-            if (
-                username === DEMO_USERNAME &&
-                password === DEMO_PASSWORD
-            ) {
-
-                sessionStorage.setItem(
-                    "loggedIn",
-                    "true"
-                );
-
-                /*
-                 * Source भी temporarily save
-                 * कर रहे हैं।
-                 */
-
-                sessionStorage.setItem(
-                    "sourceId",
-                    "SRC001"
-                );
+    const password =
+        passwordInput.value;
 
 
-                loginMessage.textContent =
-                    "Login successful.";
+    /*
+     * Clear old message
+     */
 
-                loginMessage.classList.add(
-                    "success"
-                );
+    loginMessage.textContent = "";
 
-
-                setTimeout(() => {
-
-                    showFormPage();
-
-                }, 300);
+    loginMessage.className =
+        "login-message";
 
 
-            } else {
+    /*
+     * Basic validation
+     */
 
-                throw new Error(
-                    "Invalid username or password."
-                );
+    if (!username) {
 
-            }
+        loginMessage.textContent =
+            "Username is required.";
+
+        loginMessage.classList.add(
+            "error"
+        );
+
+        return;
+
+    }
 
 
-        } catch (error) {
+    if (!password) {
 
-            loginMessage.textContent =
-                error.message;
+        loginMessage.textContent =
+            "Password is required.";
 
-            loginMessage.classList.add(
-                "error"
+        loginMessage.classList.add(
+            "error"
+        );
+
+        return;
+
+    }
+
+
+    /*
+     * Button state
+     */
+
+    loginButton.disabled = true;
+
+    loginButton.textContent =
+        "Logging in...";
+
+
+    try {
+
+        /*
+         * Send login request
+         * to Google Apps Script
+         */
+
+        const response =
+            await fetch(
+                API_URL,
+                {
+
+                    method: "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "text/plain;charset=utf-8"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            action: "login",
+
+                            username:
+                                username,
+
+                            password:
+                                password
+
+                        })
+
+                }
             );
 
-        } finally {
 
-            loginButton.disabled = false;
-            loginButton.textContent =
-                "Login";
+        /*
+         * HTTP response check
+         */
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Login request failed."
+            );
 
         }
 
+
+        /*
+         * Parse JSON
+         */
+
+        const result =
+            await response.json();
+
+
+        /*
+         * Apps Script error
+         */
+
+        if (!result.success) {
+
+            throw new Error(
+                result.error ||
+                "Invalid username or password."
+            );
+
+        }
+
+
+        /*
+         * User data
+         */
+
+        const user =
+            result.user || {};
+
+
+        const sourceId =
+            user.sourceId;
+
+
+        if (!sourceId) {
+
+            throw new Error(
+                "Login succeeded but source ID was not returned."
+            );
+
+        }
+
+
+        /*
+         * Save session
+         */
+
+        sessionStorage.setItem(
+            "loggedIn",
+            "true"
+        );
+
+
+        sessionStorage.setItem(
+            "username",
+            user.username ||
+            username
+        );
+
+
+        sessionStorage.setItem(
+            "sourceId",
+            sourceId
+        );
+
+
+        /*
+         * Success message
+         */
+
+        loginMessage.textContent =
+            "Login successful.";
+
+        loginMessage.classList.add(
+            "success"
+        );
+
+
+        /*
+         * Show form
+         */
+
+        setTimeout(
+            () => {
+
+                showFormPage();
+
+            },
+            300
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Login error:",
+            error
+        );
+
+
+        /*
+         * Clear invalid session
+         */
+
+        sessionStorage.removeItem(
+            "loggedIn"
+        );
+
+        sessionStorage.removeItem(
+            "username"
+        );
+
+        sessionStorage.removeItem(
+            "sourceId"
+        );
+
+
+        loginMessage.textContent =
+            error.message ||
+            "Login failed.";
+
+        loginMessage.classList.add(
+            "error"
+        );
+
+
+    } finally {
+
+        loginButton.disabled =
+            false;
+
+        loginButton.textContent =
+            "Login";
+
     }
-);
+
+}
 
 
 /* =========================================================
@@ -324,19 +503,55 @@ logoutButton.addEventListener(
     "click",
     () => {
 
+        /*
+         * Clear session
+         */
+
         sessionStorage.removeItem(
             "loggedIn"
+        );
+
+        sessionStorage.removeItem(
+            "username"
         );
 
         sessionStorage.removeItem(
             "sourceId"
         );
 
+
+        /*
+         * Reset form
+         */
+
         newsForm.reset();
 
         clearImages();
 
+        updateHeadlineWordCount();
+
+
+        /*
+         * Login page
+         */
+
         showLoginPage();
+
+
+        /*
+         * Clear login fields
+         */
+
+        document
+            .getElementById("username")
+            .value = "";
+
+        passwordInput.value = "";
+
+        loginMessage.textContent = "";
+
+        loginMessage.className =
+            "login-message";
 
     }
 );
@@ -354,13 +569,17 @@ function loadTheme() {
         );
 
 
-    if (savedTheme === "dark") {
+    if (
+        savedTheme === "dark"
+    ) {
 
         document.body.classList.add(
             "dark"
         );
 
-        updateThemeButton(true);
+        updateThemeButton(
+            true
+        );
 
     } else {
 
@@ -368,7 +587,9 @@ function loadTheme() {
             "dark"
         );
 
-        updateThemeButton(false);
+        updateThemeButton(
+            false
+        );
 
     }
 
@@ -404,13 +625,19 @@ function updateThemeButton(
 
     if (isDark) {
 
-        themeIcon.textContent = "☀";
-        themeText.textContent = "Light";
+        themeIcon.textContent =
+            "☀";
+
+        themeText.textContent =
+            "Light";
 
     } else {
 
-        themeIcon.textContent = "☾";
-        themeText.textContent = "Dark";
+        themeIcon.textContent =
+            "☾";
+
+        themeText.textContent =
+            "Dark";
 
     }
 
@@ -431,41 +658,46 @@ document
     .querySelectorAll(
         ".show-hide-button"
     )
-    .forEach(button => {
+    .forEach(
+        button => {
 
-        button.addEventListener(
-            "click",
-            () => {
+            button.addEventListener(
+                "click",
+                () => {
 
-                const targetId =
-                    button.dataset.target;
-
-                const target =
-                    document.getElementById(
-                        targetId
-                    );
+                    const targetId =
+                        button.dataset.target;
 
 
-                if (!target) {
-                    return;
+                    const target =
+                        document.getElementById(
+                            targetId
+                        );
+
+
+                    if (!target) {
+
+                        return;
+
+                    }
+
+
+                    const hidden =
+                        target.classList.toggle(
+                            "hidden"
+                        );
+
+
+                    button.textContent =
+                        hidden
+                            ? "Show"
+                            : "Hide";
+
                 }
+            );
 
-
-                const hidden =
-                    target.classList.toggle(
-                        "hidden"
-                    );
-
-
-                button.textContent =
-                    hidden
-                        ? "Show"
-                        : "Hide";
-
-            }
-        );
-
-    });
+        }
+    );
 
 
 /* =========================================================
@@ -484,7 +716,7 @@ function updateHeadlineWordCount() {
         headlineInput.value.trim();
 
 
-    const words =
+    let words =
         value
             ? value.split(/\s+/)
             : [];
@@ -494,7 +726,9 @@ function updateHeadlineWordCount() {
      * Maximum 50 words
      */
 
-    if (words.length > 50) {
+    if (
+        words.length > 50
+    ) {
 
         headlineInput.value =
             words
@@ -616,7 +850,9 @@ function handleImageFiles(
 ) {
 
     const selected =
-        Array.from(files || []);
+        Array.from(
+            files || []
+        );
 
 
     const imageOnly =
@@ -628,7 +864,9 @@ function handleImageFiles(
         );
 
 
-    if (!imageOnly.length) {
+    if (
+        !imageOnly.length
+    ) {
 
         showToast(
             "error",
@@ -655,10 +893,13 @@ function handleImageFiles(
 
 function renderImagePreviews() {
 
-    imagePreviewGrid.innerHTML = "";
+    imagePreviewGrid.innerHTML =
+        "";
 
 
-    if (!selectedImageFiles.length) {
+    if (
+        !selectedImageFiles.length
+    ) {
 
         imagePreviewContainer
             .classList.add(
@@ -687,7 +928,7 @@ function renderImagePreviews() {
 
 
     selectedImageFiles.forEach(
-        (file, index) => {
+        file => {
 
             const url =
                 URL.createObjectURL(
@@ -709,7 +950,8 @@ function renderImagePreviews() {
                     "img"
                 );
 
-            image.src = url;
+            image.src =
+                url;
 
             image.alt =
                 file.name;
@@ -753,7 +995,8 @@ function clearImages() {
 
     imageFiles.value = "";
 
-    imagePreviewGrid.innerHTML = "";
+    imagePreviewGrid.innerHTML =
+        "";
 
     imagePreviewContainer
         .classList.add(
@@ -789,14 +1032,12 @@ async function submitNews(event) {
     event.preventDefault();
 
 
-    /*
-     * API URL check
-     */
+    /* =====================================================
+       API URL CHECK
+    ===================================================== */
 
     if (
-        !API_URL ||
-        API_URL ===
-        "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"
+        !API_URL
     ) {
 
         showToast(
@@ -809,12 +1050,50 @@ async function submitNews(event) {
     }
 
 
-    /*
-     * Button state
-     */
+    /* =====================================================
+       LOGIN CHECK
+    ===================================================== */
 
-    submitButton.disabled = true;
-    resetButton.disabled = true;
+    const loggedIn =
+        sessionStorage.getItem(
+            "loggedIn"
+        );
+
+
+    const sourceId =
+        sessionStorage.getItem(
+            "sourceId"
+        );
+
+
+    if (
+        loggedIn !== "true" ||
+        !sourceId
+    ) {
+
+        showToast(
+            "error",
+            "Your login session has expired. Please login again."
+        );
+
+
+        showLoginPage();
+
+
+        return;
+
+    }
+
+
+    /* =====================================================
+       BUTTON STATE
+    ===================================================== */
+
+    submitButton.disabled =
+        true;
+
+    resetButton.disabled =
+        true;
 
     submitButton.textContent =
         "Submitting...";
@@ -822,9 +1101,9 @@ async function submitNews(event) {
 
     try {
 
-        /*
-         * Get form values
-         */
+        /* =================================================
+           FORM VALUES
+        ================================================= */
 
         const sourceUrl =
             document
@@ -835,11 +1114,19 @@ async function submitNews(event) {
                 .trim();
 
 
+        /*
+         * scrapedTitle
+         *
+         * HTML में अभी यह element नहीं है,
+         * इसलिए optional रखा गया है।
+         */
+
         const scrapedTitle =
             document
                 .getElementById(
                     "scrapedTitle"
-                )?.value
+                )
+                ?.value
                 ?.trim() || "";
 
 
@@ -861,11 +1148,19 @@ async function submitNews(event) {
                 .trim();
 
 
+        /*
+         * caption
+         *
+         * HTML में अभी यह element नहीं है,
+         * इसलिए optional रखा गया है।
+         */
+
         const caption =
             document
                 .getElementById(
                     "caption"
-                )?.value
+                )
+                ?.value
                 ?.trim() || "";
 
 
@@ -898,7 +1193,9 @@ async function submitNews(event) {
                     "imageLinks"
                 )
                 .value
-                .split(/[\n,]+/)
+                .split(
+                    /[\n,]+/
+                )
                 .map(
                     item =>
                         item.trim()
@@ -938,26 +1235,14 @@ async function submitNews(event) {
                 .checked;
 
 
-        /*
-         * Source ID
-         *
-         * अभी sessionStorage से।
-         *
-         * बाद में Apps Script token से
-         * source ID खुद निकालेगा।
-         */
-
-        const sourceId =
-            sessionStorage.getItem(
-                "sourceId"
-            );
-
-
-        /*
-         * Payload
-         */
+        /* =================================================
+           PAYLOAD
+        ================================================= */
 
         const payload = {
+
+            action:
+                "submit",
 
             sourceUrl,
 
@@ -988,6 +1273,10 @@ async function submitNews(event) {
 
             postPaused,
 
+            /*
+             * यह login के बाद Apps Script से मिला है।
+             */
+
             sourceId
 
         };
@@ -999,9 +1288,9 @@ async function submitNews(event) {
         );
 
 
-        /*
-         * Send to Google Apps Script
-         */
+        /* =================================================
+           SEND TO APPS SCRIPT
+        ================================================= */
 
         const response =
             await fetch(
@@ -1010,15 +1299,11 @@ async function submitNews(event) {
 
                     method: "POST",
 
-                    /*
-                     * text/plain use कर रहे हैं
-                     * ताकि CORS preflight की समस्या
-                     * कम हो।
-                     */
-
                     headers: {
+
                         "Content-Type":
                             "text/plain;charset=utf-8"
+
                     },
 
                     body:
@@ -1030,15 +1315,26 @@ async function submitNews(event) {
             );
 
 
-        /*
-         * Response
-         */
+        if (!response.ok) {
+
+            throw new Error(
+                "Server request failed."
+            );
+
+        }
+
+
+        /* =================================================
+           RESPONSE
+        ================================================= */
 
         const result =
             await response.json();
 
 
-        if (!result.success) {
+        if (
+            !result.success
+        ) {
 
             throw new Error(
                 result.error ||
@@ -1048,9 +1344,9 @@ async function submitNews(event) {
         }
 
 
-        /*
-         * Success
-         */
+        /* =================================================
+           SUCCESS
+        ================================================= */
 
         showToast(
             "success",
@@ -1064,9 +1360,9 @@ async function submitNews(event) {
         );
 
 
-        /*
-         * Reset form
-         */
+        /* =================================================
+           RESET FORM
+        ================================================= */
 
         newsForm.reset();
 
@@ -1081,6 +1377,35 @@ async function submitNews(event) {
             "Submit error:",
             error
         );
+
+
+        /*
+         * अगर session/source invalid हो गया
+         */
+
+        if (
+            error.message
+                .toLowerCase()
+                .includes(
+                    "source"
+                )
+        ) {
+
+            sessionStorage.removeItem(
+                "loggedIn"
+            );
+
+            sessionStorage.removeItem(
+                "username"
+            );
+
+            sessionStorage.removeItem(
+                "sourceId"
+            );
+
+            showLoginPage();
+
+        }
 
 
         showToast(
