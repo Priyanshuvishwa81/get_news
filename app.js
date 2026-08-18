@@ -1,25 +1,14 @@
-"use strict";
-
-
-/* ============================================================
+/* =========================================================
    CONFIG
-============================================================ */
+========================================================= */
 
-/*
- * अभी खाली रखा है।
- *
- * बाद में यहाँ तुम्हारा Google Apps Script URL आएगा:
- *
- * const API_URL =
- *     "https://script.google.com/macros/s/XXXXX/exec";
- */
-
-const API_URL = "";
+const API_URL =
+    "https://script.google.com/macros/s/AKfycbyCb8JdXlhtdtghfyhturV5A4V2KzFLhjgHDGCdN0Izff1ipMeBnblSAUrsF_nSMoaC/exec";
 
 
-/* ============================================================
-   DOM
-============================================================ */
+/* =========================================================
+   ELEMENTS
+========================================================= */
 
 const loginPage =
     document.getElementById("loginPage");
@@ -30,11 +19,17 @@ const formPage =
 const loginForm =
     document.getElementById("loginForm");
 
-const loginButton =
-    document.getElementById("loginButton");
+const newsForm =
+    document.getElementById("newsForm");
 
 const loginMessage =
     document.getElementById("loginMessage");
+
+const loginButton =
+    document.getElementById("loginButton");
+
+const logoutButton =
+    document.getElementById("logoutButton");
 
 const passwordToggle =
     document.getElementById("passwordToggle");
@@ -42,19 +37,34 @@ const passwordToggle =
 const passwordInput =
     document.getElementById("password");
 
-const logoutButton =
-    document.getElementById("logoutButton");
+const themeToggle =
+    document.getElementById("themeToggle");
 
-const newsForm =
-    document.getElementById("newsForm");
+const themeIcon =
+    document.getElementById("themeIcon");
 
-const submitButton =
-    document.getElementById("submitButton");
+const themeText =
+    document.getElementById("themeText");
+
+const toast =
+    document.getElementById("toast");
+
+const toastText =
+    document.getElementById("toastText");
+
+const toastIcon =
+    document.getElementById("toastIcon");
+
+const toastClose =
+    document.getElementById("toastClose");
 
 const resetButton =
     document.getElementById("resetButton");
 
-const headline =
+const submitButton =
+    document.getElementById("submitButton");
+
+const headlineInput =
     document.getElementById("headline");
 
 const headlineWordCount =
@@ -86,761 +96,598 @@ const clearImageButton =
         "clearImageButton"
     );
 
-const imageLinks =
-    document.getElementById(
-        "imageLinks"
-    );
 
-const toast =
-    document.getElementById("toast");
+/* =========================================================
+   PAGE / LOGIN STATE
+========================================================= */
+
+/*
+ * अभी temporary frontend login रखा गया है।
+ *
+ * IMPORTANT:
+ * Production में username/password यहाँ
+ * नहीं रखना है।
+ *
+ * बाद में यही हिस्सा Apps Script login API
+ * से connect होगा।
+ */
+
+const DEMO_USERNAME = "source_a";
+const DEMO_PASSWORD = "123456";
 
-const toastIcon =
-    document.getElementById(
-        "toastIcon"
-    );
-
-const toastText =
-    document.getElementById(
-        "toastText"
-    );
-
-const toastClose =
-    document.getElementById(
-        "toastClose"
-    );
-
-const themeToggle =
-    document.getElementById(
-        "themeToggle"
-    );
-
-const themeIcon =
-    document.getElementById(
-        "themeIcon"
-    );
-
-const themeText =
-    document.getElementById(
-        "themeText"
-    );
-
-
-/* ============================================================
-   STATE
-============================================================ */
-
-let selectedFiles = [];
-
-let toastTimer = null;
-
-
-/* ============================================================
-   INITIAL FORM
-============================================================ */
-
-const initialFormValues = {
-    sourceUrl: "",
-    scrapedTitle: "",
-    scrapedContent: "",
-    headline: "",
-    caption: "",
-    info: "",
-    hashtags: "",
-    imageLinks: "",
-    scheduleAt: "",
-    approved: false,
-    currentPaused: false,
-    postPaused: false
-};
-
-
-/* ============================================================
-   INITIALIZE
-============================================================ */
-
-document.addEventListener(
-    "DOMContentLoaded",
-    () => {
-
-        setupTheme();
-
-        setupLogin();
-
-        setupPasswordToggle();
-
-        setupLogout();
-
-        setupSectionToggles();
-
-        setupHeadlineCounter();
-
-        setupImageUpload();
-
-        setupImageUrl();
-
-        setupReset();
-
-        setupToast();
-
-        checkSession();
-
-    }
-);
-
-
-/* ============================================================
-   LOGIN
-============================================================ */
-
-function setupLogin() {
-
-    loginForm.addEventListener(
-        "submit",
-        async (event) => {
-
-            event.preventDefault();
-
-            const username =
-                document
-                    .getElementById(
-                        "username"
-                    )
-                    .value
-                    .trim();
-
-            const password =
-                passwordInput.value;
-
-
-            if (!username || !password) {
-
-                showLoginMessage(
-                    "Username and password are required.",
-                    "error"
-                );
-
-                return;
-            }
-
-
-            loginButton.disabled = true;
-
-            loginButton.textContent =
-                "Logging in...";
-
-
-            try {
-
-                /*
-                 * -------------------------------------------------
-                 * TEMPORARY FRONTEND LOGIN
-                 *
-                 * सिर्फ frontend UI test करने के लिए।
-                 *
-                 * बाद में इसे Apps Script API call से replace
-                 * करेंगे।
-                 * -------------------------------------------------
-                 */
-
-                if (!API_URL) {
-
-                    if (
-                        username === "test" &&
-                        password === "1234"
-                    ) {
-
-                        const session = {
-
-                            token:
-                                "temporary-test-token",
-
-                            sourceId:
-                                "SRC001",
-
-                            sourceName:
-                                "Test Source",
-
-                            expiresAt:
-                                Date.now() +
-                                60 * 60 * 1000
-
-                        };
-
-
-                        saveSession(
-                            session
-                        );
-
-                        showFormPage();
-
-                        loginForm.reset();
-
-                    } else {
-
-                        showLoginMessage(
-                            "Invalid username or password.",
-                            "error"
-                        );
-
-                    }
-
-                    return;
-                }
-
-
-                /*
-                 * -------------------------------------------------
-                 * REAL APPS SCRIPT LOGIN
-                 * -------------------------------------------------
-                 */
-
-                const response =
-                    await fetch(
-                        API_URL,
-                        {
-                            method: "POST",
-
-                            headers: {
-                                "Content-Type":
-                                    "text/plain;charset=utf-8"
-                            },
-
-                            body: JSON.stringify({
-                                action: "login",
-                                username,
-                                password
-                            })
-                        }
-                    );
-
-
-                const data =
-                    await response.json();
-
-
-                if (!data.success) {
-
-                    throw new Error(
-                        data.error ||
-                        "Login failed."
-                    );
-
-                }
-
-
-                saveSession({
-
-                    token:
-                        data.token,
-
-                    sourceId:
-                        data.sourceId,
-
-                    sourceName:
-                        data.sourceName,
-
-                    expiresAt:
-                        data.expiresAt
-
-                });
-
-
-                showFormPage();
-
-                loginForm.reset();
-
-            } catch (error) {
-
-                showLoginMessage(
-                    error.message ||
-                    "Unable to login.",
-                    "error"
-                );
-
-            } finally {
-
-                loginButton.disabled =
-                    false;
-
-                loginButton.textContent =
-                    "Login";
-
-            }
-
-        }
-    );
-
-}
-
-
-/* ============================================================
-   SESSION
-============================================================ */
-
-function saveSession(session) {
-
-    sessionStorage.setItem(
-        "news_session",
-        JSON.stringify(session)
-    );
-
-}
-
-
-function getSession() {
-
-    const raw =
-        sessionStorage.getItem(
-            "news_session"
-        );
-
-
-    if (!raw) {
-        return null;
-    }
-
-
-    try {
-
-        const session =
-            JSON.parse(raw);
-
-
-        if (
-            session.expiresAt &&
-            Date.now() >
-            session.expiresAt
-        ) {
-
-            sessionStorage.removeItem(
-                "news_session"
-            );
-
-            return null;
-
-        }
-
-
-        return session;
-
-    } catch {
-
-        sessionStorage.removeItem(
-            "news_session"
-        );
-
-        return null;
-
-    }
-
-}
-
-
-function checkSession() {
-
-    const session =
-        getSession();
-
-
-    if (session) {
-
-        showFormPage();
-
-    } else {
-
-        showLoginPage();
-
-    }
-
-}
-
-
-/* ============================================================
-   PAGE NAVIGATION
-============================================================ */
 
 function showLoginPage() {
 
-    loginPage.classList.remove(
-        "hidden"
-    );
-
-    formPage.classList.add(
-        "hidden"
-    );
+    loginPage.classList.remove("hidden");
+    formPage.classList.add("hidden");
 
 }
 
 
 function showFormPage() {
 
-    loginPage.classList.add(
-        "hidden"
-    );
-
-    formPage.classList.remove(
-        "hidden"
-    );
+    loginPage.classList.add("hidden");
+    formPage.classList.remove("hidden");
 
 }
 
 
-function logout() {
+/* =========================================================
+   INITIAL LOAD
+========================================================= */
 
-    sessionStorage.removeItem(
-        "news_session"
-    );
+document.addEventListener(
+    "DOMContentLoaded",
+    () => {
 
-    resetNewsForm();
+        /*
+         * Saved login check
+         */
 
-    showLoginPage();
-
-}
-
-
-function setupLogout() {
-
-    logoutButton.addEventListener(
-        "click",
-        logout
-    );
-
-}
-
-
-/* ============================================================
-   PASSWORD SHOW / HIDE
-============================================================ */
-
-function setupPasswordToggle() {
-
-    passwordToggle.addEventListener(
-        "click",
-        () => {
-
-            const isPassword =
-                passwordInput.type ===
-                "password";
-
-
-            passwordInput.type =
-                isPassword
-                    ? "text"
-                    : "password";
-
-
-            passwordToggle.textContent =
-                isPassword
-                    ? "Hide"
-                    : "Show";
-
-        }
-    );
-
-}
-
-
-/* ============================================================
-   LOGIN MESSAGE
-============================================================ */
-
-function showLoginMessage(
-    text,
-    type
-) {
-
-    loginMessage.textContent =
-        text;
-
-    loginMessage.className =
-        `login-message ${type}`;
-
-}
-
-
-/* ============================================================
-   SECTION SHOW / HIDE
-============================================================ */
-
-function setupSectionToggles() {
-
-    const buttons =
-        document.querySelectorAll(
-            ".show-hide-button"
-        );
-
-
-    buttons.forEach(
-        (button) => {
-
-            button.addEventListener(
-                "click",
-                () => {
-
-                    const targetId =
-                        button.dataset.target;
-
-                    const target =
-                        document.getElementById(
-                            targetId
-                        );
-
-
-                    if (!target) {
-                        return;
-                    }
-
-
-                    const hidden =
-                        target.classList.toggle(
-                            "hidden"
-                        );
-
-
-                    button.textContent =
-                        hidden
-                            ? "Show"
-                            : "Hide";
-
-                }
+        const loggedIn =
+            sessionStorage.getItem(
+                "loggedIn"
             );
 
+
+        if (loggedIn === "true") {
+
+            showFormPage();
+
+        } else {
+
+            showLoginPage();
+
         }
-    );
-
-}
 
 
-/* ============================================================
-   HEADLINE WORD COUNT
-============================================================ */
+        /*
+         * Theme
+         */
 
-function setupHeadlineCounter() {
+        loadTheme();
 
-    headline.addEventListener(
-        "input",
-        () => {
+        /*
+         * Headline counter
+         */
 
-            const words =
-                getWords(
-                    headline.value
+        updateHeadlineWordCount();
+
+    }
+);
+
+
+/* =========================================================
+   LOGIN
+========================================================= */
+
+loginForm.addEventListener(
+    "submit",
+    async (event) => {
+
+        event.preventDefault();
+
+
+        const username =
+            document
+                .getElementById("username")
+                .value
+                .trim();
+
+        const password =
+            passwordInput.value;
+
+
+        loginMessage.textContent = "";
+        loginMessage.className =
+            "login-message";
+
+
+        loginButton.disabled = true;
+        loginButton.textContent =
+            "Logging in...";
+
+
+        try {
+
+            /*
+             * अभी DEMO LOGIN
+             *
+             * Google Apps Script login
+             * बाद में यहाँ आएगा।
+             */
+
+            if (
+                username === DEMO_USERNAME &&
+                password === DEMO_PASSWORD
+            ) {
+
+                sessionStorage.setItem(
+                    "loggedIn",
+                    "true"
+                );
+
+                /*
+                 * Source भी temporarily save
+                 * कर रहे हैं।
+                 */
+
+                sessionStorage.setItem(
+                    "sourceId",
+                    "SRC001"
                 );
 
 
-            if (words.length > 50) {
+                loginMessage.textContent =
+                    "Login successful.";
 
-                headline.value =
-                    words
-                        .slice(0, 50)
-                        .join(" ");
+                loginMessage.classList.add(
+                    "success"
+                );
+
+
+                setTimeout(() => {
+
+                    showFormPage();
+
+                }, 300);
+
+
+            } else {
+
+                throw new Error(
+                    "Invalid username or password."
+                );
 
             }
 
 
-            updateHeadlineCounter();
+        } catch (error) {
+
+            loginMessage.textContent =
+                error.message;
+
+            loginMessage.classList.add(
+                "error"
+            );
+
+        } finally {
+
+            loginButton.disabled = false;
+            loginButton.textContent =
+                "Login";
 
         }
+
+    }
+);
+
+
+/* =========================================================
+   PASSWORD SHOW / HIDE
+========================================================= */
+
+passwordToggle.addEventListener(
+    "click",
+    () => {
+
+        if (
+            passwordInput.type ===
+            "password"
+        ) {
+
+            passwordInput.type =
+                "text";
+
+            passwordToggle.textContent =
+                "Hide";
+
+        } else {
+
+            passwordInput.type =
+                "password";
+
+            passwordToggle.textContent =
+                "Show";
+
+        }
+
+    }
+);
+
+
+/* =========================================================
+   LOGOUT
+========================================================= */
+
+logoutButton.addEventListener(
+    "click",
+    () => {
+
+        sessionStorage.removeItem(
+            "loggedIn"
+        );
+
+        sessionStorage.removeItem(
+            "sourceId"
+        );
+
+        newsForm.reset();
+
+        clearImages();
+
+        showLoginPage();
+
+    }
+);
+
+
+/* =========================================================
+   THEME
+========================================================= */
+
+function loadTheme() {
+
+    const savedTheme =
+        localStorage.getItem(
+            "theme"
+        );
+
+
+    if (savedTheme === "dark") {
+
+        document.body.classList.add(
+            "dark"
+        );
+
+        updateThemeButton(true);
+
+    } else {
+
+        document.body.classList.remove(
+            "dark"
+        );
+
+        updateThemeButton(false);
+
+    }
+
+}
+
+
+function toggleTheme() {
+
+    const isDark =
+        document.body.classList.toggle(
+            "dark"
+        );
+
+
+    localStorage.setItem(
+        "theme",
+        isDark
+            ? "dark"
+            : "light"
     );
 
 
-    updateHeadlineCounter();
+    updateThemeButton(
+        isDark
+    );
 
 }
 
 
-function updateHeadlineCounter() {
+function updateThemeButton(
+    isDark
+) {
 
-    const count =
-        getWords(
-            headline.value
-        ).length;
+    if (isDark) {
 
+        themeIcon.textContent = "☀";
+        themeText.textContent = "Light";
 
-    headlineWordCount.textContent =
-        count;
+    } else {
+
+        themeIcon.textContent = "☾";
+        themeText.textContent = "Dark";
+
+    }
 
 }
 
 
-function getWords(text) {
+themeToggle.addEventListener(
+    "click",
+    toggleTheme
+);
+
+
+/* =========================================================
+   SHOW / HIDE SECTIONS
+========================================================= */
+
+document
+    .querySelectorAll(
+        ".show-hide-button"
+    )
+    .forEach(button => {
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                const targetId =
+                    button.dataset.target;
+
+                const target =
+                    document.getElementById(
+                        targetId
+                    );
+
+
+                if (!target) {
+                    return;
+                }
+
+
+                const hidden =
+                    target.classList.toggle(
+                        "hidden"
+                    );
+
+
+                button.textContent =
+                    hidden
+                        ? "Show"
+                        : "Hide";
+
+            }
+        );
+
+    });
+
+
+/* =========================================================
+   HEADLINE WORD COUNT
+========================================================= */
+
+headlineInput.addEventListener(
+    "input",
+    updateHeadlineWordCount
+);
+
+
+function updateHeadlineWordCount() {
 
     const value =
-        text.trim();
+        headlineInput.value.trim();
 
 
-    if (!value) {
-        return [];
+    const words =
+        value
+            ? value.split(/\s+/)
+            : [];
+
+
+    /*
+     * Maximum 50 words
+     */
+
+    if (words.length > 50) {
+
+        headlineInput.value =
+            words
+                .slice(0, 50)
+                .join(" ");
+
     }
 
 
-    return value.split(
-        /\s+/
-    );
+    headlineWordCount.textContent =
+        headlineInput.value.trim()
+            ? headlineInput.value
+                .trim()
+                .split(/\s+/)
+                .length
+            : 0;
 
 }
 
 
-/* ============================================================
-   IMAGE UPLOAD
-============================================================ */
+/* =========================================================
+   IMAGE FILE SELECT
+========================================================= */
 
-function setupImageUpload() {
+imageFiles.addEventListener(
+    "change",
+    () => {
 
-    dropArea.addEventListener(
-        "click",
-        () => {
+        handleImageFiles(
+            imageFiles.files
+        );
 
-            imageFiles.click();
-
-        }
-    );
-
-
-    imageFiles.addEventListener(
-        "change",
-        () => {
-
-            handleFiles(
-                imageFiles.files
-            );
-
-        }
-    );
+    }
+);
 
 
-    changeImageButton.addEventListener(
-        "click",
-        () => {
+/* =========================================================
+   IMAGE CLICK
+========================================================= */
 
-            imageFiles.click();
+dropArea.addEventListener(
+    "click",
+    () => {
 
-        }
-    );
+        imageFiles.click();
 
-
-    clearImageButton.addEventListener(
-        "click",
-        clearImages
-    );
+    }
+);
 
 
-    dropArea.addEventListener(
-        "dragover",
-        (event) => {
+changeImageButton.addEventListener(
+    "click",
+    () => {
 
-            event.preventDefault();
+        imageFiles.click();
 
-            dropArea.classList.add(
-                "dragging"
-            );
-
-        }
-    );
+    }
+);
 
 
-    dropArea.addEventListener(
-        "dragleave",
-        () => {
+/* =========================================================
+   DRAG & DROP
+========================================================= */
 
-            dropArea.classList.remove(
-                "dragging"
-            );
+dropArea.addEventListener(
+    "dragover",
+    event => {
 
-        }
-    );
+        event.preventDefault();
 
+        dropArea.classList.add(
+            "dragging"
+        );
 
-    dropArea.addEventListener(
-        "drop",
-        (event) => {
-
-            event.preventDefault();
-
-            dropArea.classList.remove(
-                "dragging"
-            );
+    }
+);
 
 
-            handleFiles(
-                event.dataTransfer.files
-            );
+dropArea.addEventListener(
+    "dragleave",
+    () => {
 
-        }
-    );
+        dropArea.classList.remove(
+            "dragging"
+        );
 
-}
+    }
+);
 
 
-function handleFiles(files) {
+dropArea.addEventListener(
+    "drop",
+    event => {
 
-    const list =
+        event.preventDefault();
+
+        dropArea.classList.remove(
+            "dragging"
+        );
+
+
+        handleImageFiles(
+            event.dataTransfer.files
+        );
+
+    }
+);
+
+
+/* =========================================================
+   HANDLE IMAGES
+========================================================= */
+
+let selectedImageFiles = [];
+
+
+function handleImageFiles(
+    files
+) {
+
+    const selected =
         Array.from(files || []);
 
 
-    const images =
-        list.filter(
-            (file) =>
+    const imageOnly =
+        selected.filter(
+            file =>
                 file.type.startsWith(
                     "image/"
                 )
         );
 
 
-    if (!images.length) {
+    if (!imageOnly.length) {
 
         showToast(
             "error",
-            "Please select only image files."
+            "Please select image files only."
         );
 
         return;
+
     }
 
 
-    selectedFiles =
-        images;
+    selectedImageFiles =
+        imageOnly;
 
 
-    renderFilePreviews();
-
-
-    showToast(
-        "success",
-        `${images.length} image${images.length > 1 ? "s" : ""} selected.`
-    );
+    renderImagePreviews();
 
 }
 
 
-function renderFilePreviews() {
+/* =========================================================
+   IMAGE PREVIEW
+========================================================= */
 
-    imagePreviewGrid.innerHTML =
-        "";
+function renderImagePreviews() {
 
-
-    imagePreviewGrid.classList.toggle(
-        "single",
-        selectedFiles.length === 1
-    );
+    imagePreviewGrid.innerHTML = "";
 
 
-    selectedFiles.forEach(
-        (file) => {
+    if (!selectedImageFiles.length) {
 
-            const item =
-                document.createElement(
-                    "div"
-                );
+        imagePreviewContainer
+            .classList.add(
+                "hidden"
+            );
 
-            item.className =
-                "preview-item";
+        dropArea
+            .classList.remove(
+                "hidden"
+            );
+
+        return;
+
+    }
 
 
-            const img =
-                document.createElement(
-                    "img"
-                );
+    imagePreviewContainer
+        .classList.remove(
+            "hidden"
+        );
 
+    dropArea
+        .classList.add(
+            "hidden"
+        );
+
+
+    selectedImageFiles.forEach(
+        (file, index) => {
 
             const url =
                 URL.createObjectURL(
@@ -848,563 +695,463 @@ function renderFilePreviews() {
                 );
 
 
-            img.src = url;
-
-            img.alt =
-                file.name;
-
-
-            img.onload = () => {
-
-                URL.revokeObjectURL(
-                    url
-                );
-
-            };
-
-
-            const name =
+            const wrapper =
                 document.createElement(
                     "div"
                 );
 
-
-            name.className =
-                "preview-name";
-
-            name.textContent =
-                file.name;
+            wrapper.className =
+                "image-preview";
 
 
-            item.appendChild(
-                img
-            );
-
-            item.appendChild(
-                name
-            );
-
-
-            imagePreviewGrid.appendChild(
-                item
-            );
-
-        }
-    );
-
-
-    imagePreviewContainer.classList.remove(
-        "hidden"
-    );
-
-    dropArea.classList.add(
-        "hidden"
-    );
-
-}
-
-
-/* ============================================================
-   IMAGE URL
-============================================================ */
-
-function setupImageUrl() {
-
-    imageLinks.addEventListener(
-        "input",
-        () => {
-
-            const urls =
-                parseImageUrls(
-                    imageLinks.value
-                );
-
-
-            /*
-             * अगर URL है तो उसका preview
-             * दिखाएँ।
-             */
-
-            if (
-                !urls.length &&
-                !selectedFiles.length
-            ) {
-
-                imagePreviewContainer.classList.add(
-                    "hidden"
-                );
-
-                dropArea.classList.remove(
-                    "hidden"
-                );
-
-                return;
-            }
-
-
-            if (
-                urls.length &&
-                !selectedFiles.length
-            ) {
-
-                renderUrlPreviews(
-                    urls
-                );
-
-            }
-
-        }
-    );
-
-}
-
-
-function parseImageUrls(value) {
-
-    return value
-        .split(/[\n,]+/)
-        .map(
-            (item) =>
-                item.trim()
-        )
-        .filter(Boolean);
-
-}
-
-
-function renderUrlPreviews(urls) {
-
-    imagePreviewGrid.innerHTML =
-        "";
-
-
-    imagePreviewGrid.classList.toggle(
-        "single",
-        urls.length === 1
-    );
-
-
-    urls.forEach(
-        (url) => {
-
-            const item =
-                document.createElement(
-                    "div"
-                );
-
-            item.className =
-                "preview-item";
-
-
-            const img =
+            const image =
                 document.createElement(
                     "img"
                 );
 
+            image.src = url;
 
-            img.src =
-                url;
-
-            img.alt =
-                "Public URL";
-
-
-            img.onerror = () => {
-
-                img.style.display =
-                    "none";
-
-            };
+            image.alt =
+                file.name;
 
 
             const name =
                 document.createElement(
-                    "div"
+                    "span"
                 );
 
-
-            name.className =
-                "preview-name";
-
             name.textContent =
-                "Public URL";
+                file.name;
 
 
-            item.appendChild(
-                img
+            wrapper.appendChild(
+                image
             );
 
-            item.appendChild(
+            wrapper.appendChild(
                 name
             );
 
 
             imagePreviewGrid.appendChild(
-                item
+                wrapper
             );
 
         }
     );
 
-
-    imagePreviewContainer.classList.remove(
-        "hidden"
-    );
-
-    dropArea.classList.add(
-        "hidden"
-    );
-
 }
 
 
-/* ============================================================
-   CLEAR IMAGE
-============================================================ */
+/* =========================================================
+   CLEAR IMAGES
+========================================================= */
 
 function clearImages() {
 
-    selectedFiles = [];
+    selectedImageFiles = [];
 
     imageFiles.value = "";
 
-    imageLinks.value = "";
+    imagePreviewGrid.innerHTML = "";
 
-    imagePreviewGrid.innerHTML =
-        "";
+    imagePreviewContainer
+        .classList.add(
+            "hidden"
+        );
 
-    imagePreviewContainer.classList.add(
-        "hidden"
-    );
-
-    dropArea.classList.remove(
-        "hidden"
-    );
-
-}
-
-
-/* ============================================================
-   RESET
-============================================================ */
-
-function setupReset() {
-
-    resetButton.addEventListener(
-        "click",
-        () => {
-
-            resetNewsForm();
-
-            showToast(
-                "success",
-                "Form reset successfully."
-            );
-
-        }
-    );
+    dropArea
+        .classList.remove(
+            "hidden"
+        );
 
 }
 
 
-function resetNewsForm() {
-
-    newsForm.reset();
-
-    clearImages();
-
-    updateHeadlineCounter();
-
-}
+clearImageButton.addEventListener(
+    "click",
+    clearImages
+);
 
 
-/* ============================================================
-   SUBMIT
-============================================================ */
+/* =========================================================
+   SUBMIT NEWS
+========================================================= */
 
 newsForm.addEventListener(
     "submit",
-    async (event) => {
-
-        event.preventDefault();
-
-
-        const session =
-            getSession();
+    submitNews
+);
 
 
-        if (!session) {
+async function submitNews(event) {
 
-            showLoginPage();
+    event.preventDefault();
 
-            showLoginMessage(
-                "Your session has expired. Please login again.",
-                "error"
+
+    /*
+     * API URL check
+     */
+
+    if (
+        !API_URL ||
+        API_URL ===
+        "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL"
+    ) {
+
+        showToast(
+            "error",
+            "Google Apps Script URL is not configured."
+        );
+
+        return;
+
+    }
+
+
+    /*
+     * Button state
+     */
+
+    submitButton.disabled = true;
+    resetButton.disabled = true;
+
+    submitButton.textContent =
+        "Submitting...";
+
+
+    try {
+
+        /*
+         * Get form values
+         */
+
+        const sourceUrl =
+            document
+                .getElementById(
+                    "sourceUrl"
+                )
+                .value
+                .trim();
+
+
+        const scrapedTitle =
+            document
+                .getElementById(
+                    "scrapedTitle"
+                )?.value
+                ?.trim() || "";
+
+
+        const scrapedContent =
+            document
+                .getElementById(
+                    "scrapedContent"
+                )
+                .value
+                .trim();
+
+
+        const headline =
+            document
+                .getElementById(
+                    "headline"
+                )
+                .value
+                .trim();
+
+
+        const caption =
+            document
+                .getElementById(
+                    "caption"
+                )?.value
+                ?.trim() || "";
+
+
+        const info =
+            document
+                .getElementById(
+                    "info"
+                )
+                .value
+                .trim();
+
+
+        const hashtags =
+            document
+                .getElementById(
+                    "hashtags"
+                )
+                .value
+                .split(",")
+                .map(
+                    item =>
+                        item.trim()
+                )
+                .filter(Boolean);
+
+
+        const imageLinks =
+            document
+                .getElementById(
+                    "imageLinks"
+                )
+                .value
+                .split(/[\n,]+/)
+                .map(
+                    item =>
+                        item.trim()
+                )
+                .filter(Boolean);
+
+
+        const scheduleAt =
+            document
+                .getElementById(
+                    "scheduleAt"
+                )
+                .value;
+
+
+        const approved =
+            document
+                .getElementById(
+                    "approved"
+                )
+                .checked;
+
+
+        const currentPaused =
+            document
+                .getElementById(
+                    "currentPaused"
+                )
+                .checked;
+
+
+        const postPaused =
+            document
+                .getElementById(
+                    "postPaused"
+                )
+                .checked;
+
+
+        /*
+         * Source ID
+         *
+         * अभी sessionStorage से।
+         *
+         * बाद में Apps Script token से
+         * source ID खुद निकालेगा।
+         */
+
+        const sourceId =
+            sessionStorage.getItem(
+                "sourceId"
             );
 
-            return;
+
+        /*
+         * Payload
+         */
+
+        const payload = {
+
+            sourceUrl,
+
+            scrapedTitle,
+
+            scrapedContent,
+
+            headline,
+
+            caption,
+
+            info,
+
+            hashtags,
+
+            imageLinks,
+
+            scheduleAt:
+                scheduleAt
+                    ? new Date(
+                        scheduleAt
+                    ).toISOString()
+                    : null,
+
+            approved,
+
+            currentPaused,
+
+            postPaused,
+
+            sourceId
+
+        };
+
+
+        console.log(
+            "Sending payload:",
+            payload
+        );
+
+
+        /*
+         * Send to Google Apps Script
+         */
+
+        const response =
+            await fetch(
+                API_URL,
+                {
+
+                    method: "POST",
+
+                    /*
+                     * text/plain use कर रहे हैं
+                     * ताकि CORS preflight की समस्या
+                     * कम हो।
+                     */
+
+                    headers: {
+                        "Content-Type":
+                            "text/plain;charset=utf-8"
+                    },
+
+                    body:
+                        JSON.stringify(
+                            payload
+                        )
+
+                }
+            );
+
+
+        /*
+         * Response
+         */
+
+        const result =
+            await response.json();
+
+
+        if (!result.success) {
+
+            throw new Error(
+                result.error ||
+                "Failed to save news."
+            );
+
         }
 
 
-        const payload =
-            buildPayload();
+        /*
+         * Success
+         */
 
+        showToast(
+            "success",
+            "News saved successfully."
+        );
+
+
+        console.log(
+            "Google Sheet ID:",
+            result.id
+        );
+
+
+        /*
+         * Reset form
+         */
+
+        newsForm.reset();
+
+        clearImages();
+
+        updateHeadlineWordCount();
+
+
+    } catch (error) {
+
+        console.error(
+            "Submit error:",
+            error
+        );
+
+
+        showToast(
+            "error",
+            error.message ||
+            "Failed to submit news."
+        );
+
+
+    } finally {
 
         submitButton.disabled =
-            true;
+            false;
+
+        resetButton.disabled =
+            false;
 
         submitButton.textContent =
-            "Submitting...";
+            "Submit";
+
+    }
+
+}
 
 
-        try {
+/* =========================================================
+   RESET
+========================================================= */
 
-            /*
-             * -------------------------------------------------
-             * TEMPORARY FRONTEND TEST
-             * -------------------------------------------------
-             */
+resetButton.addEventListener(
+    "click",
+    () => {
 
-            if (!API_URL) {
+        newsForm.reset();
 
-                console.log(
-                    "News payload:",
-                    payload
-                );
+        clearImages();
 
+        updateHeadlineWordCount();
 
-                await wait(600);
-
-
-                showToast(
-                    "success",
-                    "News added successfully."
-                );
-
-
-                resetNewsForm();
-
-                return;
-
-            }
-
-
-            /*
-             * -------------------------------------------------
-             * REAL APPS SCRIPT
-             * -------------------------------------------------
-             */
-
-            const response =
-                await fetch(
-                    API_URL,
-                    {
-                        method: "POST",
-
-                        headers: {
-                            "Content-Type":
-                                "text/plain;charset=utf-8"
-                        },
-
-                        body: JSON.stringify({
-
-                            action:
-                                "createNews",
-
-                            token:
-                                session.token,
-
-                            data:
-                                payload
-
-                        })
-                    }
-                );
-
-
-            const data =
-                await response.json();
-
-
-            if (!data.success) {
-
-                throw new Error(
-                    data.error ||
-                    "Failed to add news."
-                );
-
-            }
-
-
-            showToast(
-                "success",
-                "News added successfully."
-            );
-
-
-            resetNewsForm();
-
-        } catch (error) {
-
-            showToast(
-                "error",
-                error.message ||
-                "Failed to add news."
-            );
-
-        } finally {
-
-            submitButton.disabled =
-                false;
-
-            submitButton.textContent =
-                "Submit";
-
-        }
+        showToast(
+            "success",
+            "Form reset."
+        );
 
     }
 );
 
 
-/* ============================================================
-   BUILD PAYLOAD
-============================================================ */
-
-function buildPayload() {
-
-    const formData =
-        new FormData(
-            newsForm
-        );
-
-
-    return {
-
-        sourceUrl:
-            formData.get(
-                "sourceUrl"
-            ) || "",
-
-
-        scrapedTitle:
-            formData.get(
-                "scrapedTitle"
-            ) || "",
-
-
-        scrapedContent:
-            formData.get(
-                "scrapedContent"
-            ) || "",
-
-
-        headline:
-            formData.get(
-                "headline"
-            ) || "",
-
-
-        caption:
-            formData.get(
-                "caption"
-            ) || "",
-
-
-        info:
-            formData.get(
-                "info"
-            ) || "",
-
-
-        hashtags:
-            parseHashtags(
-                formData.get(
-                    "hashtags"
-                ) || ""
-            ),
-
-
-        imageLinks:
-            parseImageUrls(
-                formData.get(
-                    "imageLinks"
-                ) || ""
-            ),
-
-
-        scheduleAt:
-            formData.get(
-                "scheduleAt"
-            )
-                ? new Date(
-                    formData.get(
-                        "scheduleAt"
-                    )
-                ).toISOString()
-                : null,
-
-
-        approved:
-            document.getElementById(
-                "approved"
-            ).checked,
-
-
-        currentPaused:
-            document.getElementById(
-                "currentPaused"
-            ).checked,
-
-
-        postPaused:
-            document.getElementById(
-                "postPaused"
-            ).checked
-
-    };
-
-}
-
-
-function parseHashtags(value) {
-
-    return value
-        .split(",")
-        .map(
-            (item) =>
-                item.trim()
-        )
-        .filter(Boolean);
-
-}
-
-
-/* ============================================================
+/* =========================================================
    TOAST
-============================================================ */
-
-function setupToast() {
-
-    toastClose.addEventListener(
-        "click",
-        hideToast
-    );
-
-}
-
+========================================================= */
 
 function showToast(
     type,
-    text
+    message
 ) {
 
-    clearTimeout(
-        toastTimer
+    toast.classList.remove(
+        "hidden",
+        "success",
+        "error"
     );
 
 
-    toast.className =
-        `toast ${type}`;
+    toast.classList.add(
+        type
+    );
+
+
+    toastText.textContent =
+        message;
 
 
     toastIcon.textContent =
@@ -1413,19 +1160,19 @@ function showToast(
             : "!";
 
 
-    toastText.textContent =
-        text;
+    /*
+     * Auto hide
+     */
 
-
-    toast.classList.remove(
-        "hidden"
+    clearTimeout(
+        window.toastTimer
     );
 
 
-    toastTimer =
+    window.toastTimer =
         setTimeout(
             hideToast,
-            1000
+            3000
         );
 
 }
@@ -1440,129 +1187,7 @@ function hideToast() {
 }
 
 
-/* ============================================================
-   THEME
-============================================================ */
-
-function setupTheme() {
-
-    const saved =
-        localStorage.getItem(
-            "news_portal_theme"
-        );
-
-
-    if (saved === "dark") {
-
-        document.body.classList.add(
-            "dark"
-        );
-
-    } else if (
-        saved === "light"
-    ) {
-
-        document.body.classList.remove(
-            "dark"
-        );
-
-    } else {
-
-        const systemDark =
-            window.matchMedia(
-                "(prefers-color-scheme: dark)"
-            ).matches;
-
-
-        if (systemDark) {
-
-            document.body.classList.add(
-                "dark"
-            );
-
-        }
-
-    }
-
-
-    updateThemeButton();
-
-
-    themeToggle.addEventListener(
-        "click",
-        toggleTheme
-    );
-
-}
-
-
-function toggleTheme() {
-
-    document.body.classList.toggle(
-        "dark"
-    );
-
-
-    const dark =
-        document.body.classList.contains(
-            "dark"
-        );
-
-
-    localStorage.setItem(
-        "news_portal_theme",
-        dark
-            ? "dark"
-            : "light"
-    );
-
-
-    updateThemeButton();
-
-}
-
-
-function updateThemeButton() {
-
-    const dark =
-        document.body.classList.contains(
-            "dark"
-        );
-
-
-    if (dark) {
-
-        themeIcon.textContent =
-            "☀";
-
-        themeText.textContent =
-            "Light";
-
-    } else {
-
-        themeIcon.textContent =
-            "☾";
-
-        themeText.textContent =
-            "Dark";
-
-    }
-
-}
-
-
-/* ============================================================
-   UTILITY
-============================================================ */
-
-function wait(ms) {
-
-    return new Promise(
-        (resolve) =>
-            setTimeout(
-                resolve,
-                ms
-            )
-    );
-
-}
+toastClose.addEventListener(
+    "click",
+    hideToast
+);
