@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Create News</title>
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+</head>
+
+<body>
+
+    <!-- =========================================================
+         LOGIN PAGE
+    ========================================================== -->
+
+    <main
+        id="loginPage"
+        class="login-page"
+    >
+
+        <div class="login-card">
+
+            <div class="login-header">
+
+                <h1>Login</h1>
+
+                <p>
+                    Sign in to continue
+                </p>
+
+            </div>
+
+
+            <form id="loginForm">
+
+                <div class="form-group">
+
+                    <label for="username">
+                        Username
+                    </label>
+
+                    <input
+                        id="username"
+                        name="username"
+                        type="text"
+                        autocomplete="username"
+                        placeholder="Enter username"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label for="password">
+                        Password
+                    </label>
+
+                    <div class="password-wrapper">
+
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            autocomplete="current-password"
+                            placeholder="Enter password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="passwordToggle"
+                            class="password-toggle"
+                        >
+                            Show
+                        </button>
+
+                    </div>
+
+                </div>
+
+
+                <div
+                    id="loginMessage"
+                    class="login-message"
+                ></div>
+
+
+                <button
+                    type="submit"
+                    id="loginButton"
+                    class="primary-button login-button"
+                >
+                    Login
+                </button>
+
+            </form>
+
+        </div>
+
+    </main>
+
+
+    <!-- =========================================================
+         FORM PAGE
+    ========================================================== -->
+
+    <main
+        id="formPage"
+        class="form-page hidden"
+    >
+
+        <div class="container">
+
+            <!-- =================================================
+                 PAGE HEADER
+            ================================================== -->
+
+            <header class="page-header">
+
+                <div>
+
+                    <h1>
+                        Create News
+                    </h1>
+
+                </div>
+
+
+                <div class="header-actions">
+
+                    <button
+                        type="button"
+                        id="themeToggle"
+                        class="theme-button"
+                    >
+                        <span id="themeIcon">☾</span>
+                        <span id="themeText">Dark</span>
+                    </button>
+
+
+                    <button
+                        type="button"
+                        id="logoutButton"
+                        class="secondary-button"
+                    >
+                        Logout
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- =================================================
+                 MESSAGE
+            ================================================== -->
+
+            <div
+                id="toast"
+                class="toast hidden"
+            >
+
+                <div
+                    id="toastIcon"
+                    class="toast-icon"
+                >
+                    ✓
+                </div>
+
+                <p id="toastText"></p>
+
+                <button
+                    type="button"
+                    id="toastClose"
+                    class="toast-close"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <!-- =================================================
+                 FORM
+            ================================================== -->
+
+            <form id="newsForm">
+
+                <div class="form-card">
+
+
+                    <!-- =================================================
+                         TOP TWO COLUMN AREA
+                    ================================================== -->
+
+                    <div class="top-grid">
+
+
+                        <!-- =================================================
+                             LEFT COLUMN
+                        ================================================== -->
+
+                        <div class="column left-column">
+
+                            <div class="space">
+
+
+                                <!-- URL -->
+
+                                <div class="form-group">
+
+                                    <label for="sourceUrl">
+                                        URL
+                                    </label>
+
+                                    <input
+                                        id="sourceUrl"
+                                        name="sourceUrl"
+                                        type="url"
+                                        placeholder="https://example.com/news/article"
+                                    >
+
+                                </div>
+
+
+                                <!-- HEADLINE -->
+
+                                <div class="form-group">
+
+                                    <label for="headline">
+                                        Headline
+                                    </label>
+
+                                    <textarea
+                                        id="headline"
+                                        name="headline"
+                                        rows="4"
+                                        maxlength="500"
+                                        placeholder="Enter headline..."
+                                    ></textarea>
+
+                                    <div class="word-counter">
+                                        <span id="headlineWordCount">0</span>/50 words
+                                    </div>
+
+                                </div>
+
+
+                                <!-- SCRAPED INFO -->
+
+                                <section class="section">
+
+                                    <div class="section-header">
+
+                                        <h2>
+                                            Scraped Info
+                                        </h2>
+
+                                        <button
+                                            type="button"
+                                            class="show-hide-button"
+                                            data-target="scrapedInfo"
+                                        >
+                                            Hide
+                                        </button>
+
+                                    </div>
+
+
+                                    <div
+                                        id="scrapedInfo"
+                                        class="section-content"
+                                    >
+
+                                        <textarea
+                                            id="scrapedContent"
+                                            name="scrapedContent"
+                                            rows="7"
+                                            placeholder="Scraped article content..."
+                                        ></textarea>
+
+                                    </div>
+
+                                </section>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- =================================================
+                             RIGHT COLUMN
+                        ================================================== -->
+
+                        <div class="column right-column">
+
+                            <div class="space">
+
+
+                                <!-- IMAGE -->
+
+                                <div class="form-group">
+
+                                    <label>
+                                        Image
+                                    </label>
+
+
+                                    <input
+                                        id="imageFiles"
+                                        name="imageFiles"
+                                        type="file"
+                                        accept="image/*"
+                                        multiple
+                                        hidden
+                                    >
+
+
+                                    <!-- IMAGE PREVIEW -->
+
+                                    <div
+                                        id="imagePreviewContainer"
+                                        class="image-preview-container hidden"
+                                    >
+
+                                        <div
+                                            id="imagePreviewGrid"
+                                            class="image-preview-grid"
+                                        ></div>
+
+
+                                        <div class="image-actions">
+
+                                            <button
+                                                type="button"
+                                                id="changeImageButton"
+                                                class="secondary-button image-action"
+                                            >
+                                                + Change Image
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                id="clearImageButton"
+                                                class="danger-button"
+                                            >
+                                                Clear
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- DROP AREA -->
+
+                                    <div
+                                        id="dropArea"
+                                        class="drop-area"
+                                    >
+
+                                        <div class="upload-icon">
+
+                                            <svg
+                                                width="25"
+                                                height="25"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                            >
+
+                                                <path
+                                                    stroke-linecap="round"
+                                                    stroke-linejoin="round"
+                                                    stroke-width="1.8"
+                                                    d="M12 16V4m0 0L8 8m4-4 4 4M5 20h14a2 2 0 002-2v-5a2 2 0 00-2-2h-1"
+                                                />
+
+                                            </svg>
+
+                                        </div>
+
+
+                                        <p>
+                                            Drop image here
+                                        </p>
+
+                                        <span>
+                                            or click to browse
+                                        </span>
+
+                                        <small>
+                                            PNG, JPG, JPEG, WEBP
+                                        </small>
+
+                                    </div>
+
+                                </div>
+
+
+                                <!-- IMAGE URL -->
+
+                                <div class="form-group">
+
+                                    <label for="imageLinks">
+                                        Image URL
+                                    </label>
+
+                                    <textarea
+                                        id="imageLinks"
+                                        name="imageLinks"
+                                        rows="4"
+                                        placeholder="https://example.com/image.jpg&#10;https://example.com/image2.jpg"
+                                    ></textarea>
+
+                                    <p class="help-text">
+                                        Multiple image URLs comma ya new
+                                        line se add kar sakte hain.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =================================================
+                         POSTING ARTICLE
+                    ================================================== -->
+
+                    <section class="section">
+
+                        <div class="section-header">
+
+                            <h2>
+                                Posting Article
+                            </h2>
+
+                            <button
+                                type="button"
+                                class="show-hide-button"
+                                data-target="postingArticle"
+                            >
+                                Hide
+                            </button>
+
+                        </div>
+
+
+                        <div
+                            id="postingArticle"
+                            class="section-content"
+                        >
+
+                            <div class="space-small">
+
+                                <div class="form-group">
+
+                                    <textarea
+                                        id="info"
+                                        name="info"
+                                        rows="12"
+                                        placeholder="Write posting article..."
+                                    ></textarea>
+
+                                </div>
+
+
+                                <div class="form-group">
+
+                                    <label for="hashtags">
+                                        Hashtags
+                                    </label>
+
+                                    <input
+                                        id="hashtags"
+                                        name="hashtags"
+                                        type="text"
+                                        placeholder="india, news, politics"
+                                    >
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- =================================================
+                         SCHEDULE
+                    ================================================== -->
+
+                    <section class="section">
+
+                        <div class="section-header">
+
+                            <h2>
+                                Schedule Date and Time
+                            </h2>
+
+                            <button
+                                type="button"
+                                class="show-hide-button"
+                                data-target="scheduleSection"
+                            >
+                                Hide
+                            </button>
+
+                        </div>
+
+
+                        <div
+                            id="scheduleSection"
+                            class="section-content"
+                        >
+
+                            <div class="schedule-input">
+
+                                <input
+                                    id="scheduleAt"
+                                    name="scheduleAt"
+                                    type="datetime-local"
+                                >
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- =================================================
+                         APPROVAL / STATUS
+                    ================================================== -->
+
+                    <section class="section">
+
+                        <div class="section-header">
+
+                            <h2>
+                                Approve / Status
+                            </h2>
+
+                            <button
+                                type="button"
+                                class="show-hide-button"
+                                data-target="approvalSection"
+                            >
+                                Hide
+                            </button>
+
+                        </div>
+
+
+                        <div
+                            id="approvalSection"
+                            class="section-content"
+                        >
+
+                            <div class="status-grid">
+
+
+                                <label class="status-checkbox">
+
+                                    <input
+                                        type="checkbox"
+                                        name="approved"
+                                        id="approved"
+                                    >
+
+                                    <span>
+                                        Approved
+                                    </span>
+
+                                </label>
+
+
+                                <label class="status-checkbox">
+
+                                    <input
+                                        type="checkbox"
+                                        name="currentPaused"
+                                        id="currentPaused"
+                                    >
+
+                                    <span>
+                                        Current Paused
+                                    </span>
+
+                                </label>
+
+
+                                <label class="status-checkbox">
+
+                                    <input
+                                        type="checkbox"
+                                        name="postPaused"
+                                        id="postPaused"
+                                    >
+
+                                    <span>
+                                        Post Paused
+                                    </span>
+
+                                </label>
+
+
+                            </div>
+
+                        </div>
+
+                    </section>
+
+
+                    <!-- =================================================
+                         ACTIONS
+                    ================================================== -->
+
+                    <div class="form-actions">
+
+                        <button
+                            type="button"
+                            id="resetButton"
+                            class="secondary-button"
+                        >
+                            Reset
+                        </button>
+
+
+                        <button
+                            type="submit"
+                            id="submitButton"
+                            class="primary-button"
+                        >
+                            Submit
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+
+    <script src="app.js"></script>
+
+</body>
+
+</html>
