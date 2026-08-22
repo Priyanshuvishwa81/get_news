@@ -127,6 +127,758 @@ function showFormPage() {
 }
 
 
+
+/* =========================================================
+   FORM MODE SWITCH
+   ========================================================= */
+
+/*
+ * Modes:
+ *
+ * full
+ * scraper
+ * article
+ *
+ * Common fields:
+ * - sourceUrl
+ * - headline
+ * - image
+ * - imageLinks
+ * - approved
+ */
+
+
+/* =========================================================
+   MODE ELEMENTS
+========================================================= */
+
+const modeButtons =
+    document.querySelectorAll(
+        ".mode-button"
+    );
+
+
+/* =========================================================
+   MODE SWITCH FUNCTION
+========================================================= */
+
+function setFormMode(
+    mode
+) {
+
+    /*
+     * -----------------------------------------------
+     * IMPORTANT:
+     *
+     * Common fields हमेशा visible रहेंगे:
+     *
+     * URL
+     * Headline
+     * Image
+     * Image URL
+     *
+     * इनकी values कभी reset नहीं होंगी।
+     * -----------------------------------------------
+     */
+
+
+    /* =====================================================
+       FULL MODE
+    ===================================================== */
+
+    if (
+        mode === "full"
+    ) {
+
+        showFullMode();
+
+    }
+
+
+    /* =====================================================
+       SCRAPER MODE
+    ===================================================== */
+
+    else if (
+        mode === "scraper"
+    ) {
+
+        showScraperMode();
+
+    }
+
+
+    /* =====================================================
+       ARTICLE MODE
+    ===================================================== */
+
+    else if (
+        mode === "article"
+    ) {
+
+        showArticleMode();
+
+    }
+
+
+    /*
+     * Active button
+     */
+
+    modeButtons.forEach(
+        button => {
+
+            button.classList.toggle(
+                "active",
+                button.dataset.mode === mode
+            );
+
+        }
+    );
+
+
+    /*
+     * Save current mode
+     *
+     * इससे page के दूसरे code को भी
+     * current mode पता रहेगा।
+     */
+
+    window.currentFormMode =
+        mode;
+
+}
+
+
+/* =========================================================
+   COMMON FIELD VISIBILITY
+========================================================= */
+
+function showCommonFields() {
+
+    /*
+     * URL
+     */
+
+    showElement(
+        "sourceUrl"
+    );
+
+
+    /*
+     * Headline
+     */
+
+    showElement(
+        "headline"
+    );
+
+
+    /*
+     * Image upload पूरा form-group
+     */
+
+    const imageFilesElement =
+        document.getElementById(
+            "imageFiles"
+        );
+
+    if (
+        imageFilesElement
+    ) {
+
+        const imageGroup =
+            imageFilesElement.closest(
+                ".form-group"
+            );
+
+        if (
+            imageGroup
+        ) {
+
+            imageGroup.classList.remove(
+                "mode-hidden"
+            );
+
+        }
+
+    }
+
+
+    /*
+     * Image URL
+     */
+
+    showElement(
+        "imageLinks"
+    );
+
+
+    /*
+     * Approval
+     *
+     * अगर approval अलग section में है
+     * तो पूरा section visible रहेगा।
+     */
+
+    const approvedElement =
+        document.getElementById(
+            "approved"
+        );
+
+    if (
+        approvedElement
+    ) {
+
+        const approvalSection =
+            approvedElement.closest(
+                ".section"
+            );
+
+        if (
+            approvalSection
+        ) {
+
+            approvalSection.classList.remove(
+                "mode-hidden"
+            );
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   FULL MODE
+========================================================= */
+
+function showFullMode() {
+
+    /*
+     * पहले common fields दिखाओ
+     */
+
+    showCommonFields();
+
+
+    /*
+     * -----------------------------------------------
+     * Scraped Info
+     * -----------------------------------------------
+     */
+
+    const scrapedInfo =
+        document.getElementById(
+            "scrapedInfo"
+        );
+
+    if (
+        scrapedInfo
+    ) {
+
+        const section =
+            scrapedInfo.closest(
+                ".section"
+            );
+
+        if (
+            section
+        ) {
+
+            section.classList.remove(
+                "mode-hidden"
+            );
+
+        }
+
+    }
+
+
+    /*
+     * -----------------------------------------------
+     * Posting Article
+     * -----------------------------------------------
+     */
+
+    const postingArticle =
+        document.getElementById(
+            "postingArticle"
+        );
+
+    if (
+        postingArticle
+    ) {
+
+        const section =
+            postingArticle.closest(
+                ".section"
+            );
+
+        if (
+            section
+        ) {
+
+            section.classList.remove(
+                "mode-hidden"
+            );
+
+        }
+
+    }
+
+
+    /*
+     * -----------------------------------------------
+     * Schedule
+     * -----------------------------------------------
+     */
+
+    const scheduleSection =
+        document.getElementById(
+            "scheduleSection"
+        );
+
+    if (
+        scheduleSection
+    ) {
+
+        const section =
+            scheduleSection.closest(
+                ".section"
+            );
+
+        if (
+            section
+        ) {
+
+            section.classList.remove(
+                "mode-hidden"
+            );
+
+        }
+
+    }
+
+
+    /*
+     * -----------------------------------------------
+     * Approval / Status
+     * -----------------------------------------------
+     */
+
+    const approvalSection =
+        document.getElementById(
+            "approvalSection"
+        );
+
+    if (
+        approvalSection
+    ) {
+
+        const section =
+            approvalSection.closest(
+                ".section"
+            );
+
+        if (
+            section
+        ) {
+
+            section.classList.remove(
+                "mode-hidden"
+            );
+
+        }
+
+    }
+
+}
+
+
+/* =========================================================
+   SCRAPER MODE
+========================================================= */
+
+function showScraperMode() {
+
+    /*
+     * Common fields
+     */
+
+    showCommonFields();
+
+
+    /*
+     * -----------------------------------------------
+     * Scraped Info = SHOW
+     * -----------------------------------------------
+     */
+
+    const scrapedInfo =
+        document.getElementById(
+            "scrapedInfo"
+        );
+
+    if (
+        scrapedInfo
+    ) {
+
+        const section =
+            scrapedInfo.closest(
+                ".section"
+            );
+
+        if (
+            section
+        ) {
+
+            section.classList.remove(
+                "mode-hidden"
+            );
+
+        }
+
+    }
+
+
+    /*
+     * -----------------------------------------------
+     * Posting Article = HIDE
+     * -----------------------------------------------
+     */
+
+    hideSectionById(
+        "postingArticle"
+    );
+
+
+    /*
+     * -----------------------------------------------
+     * Schedule = HIDE
+     * -----------------------------------------------
+     */
+
+    hideSectionById(
+        "scheduleSection"
+    );
+
+
+    /*
+     * -----------------------------------------------
+     * Status section
+     *
+     * Current Paused / Post Paused
+     * Scraper mode में नहीं चाहिए।
+     * -----------------------------------------------
+     */
+
+    hideSectionById(
+        "approvalSection"
+    );
+
+
+    /*
+     * NOTE:
+     *
+     * Approval checkbox को अलग action area में
+     * move करने के बाद यह अलग से visible रहेगा।
+     */
+
+}
+
+
+/* =========================================================
+   ARTICLE MODE
+========================================================= */
+
+function showArticleMode() {
+
+    /*
+     * Common fields
+     */
+
+    showCommonFields();
+
+
+    /*
+     * -----------------------------------------------
+     * Scraped Info = HIDE
+     * -----------------------------------------------
+     */
+
+    hideSectionById(
+        "scrapedInfo"
+    );
+
+
+    /*
+     * -----------------------------------------------
+     * Posting Article = SHOW
+     * -----------------------------------------------
+     */
+
+    const postingArticle =
+        document.getElementById(
+            "postingArticle"
+        );
+
+    if (
+        postingArticle
+    ) {
+
+        const section =
+            postingArticle.closest(
+                ".section"
+            );
+
+        if (
+            section
+        ) {
+
+            section.classList.remove(
+                "mode-hidden"
+            );
+
+        }
+
+    }
+
+
+    /*
+     * -----------------------------------------------
+     * Schedule = HIDE
+     * -----------------------------------------------
+     */
+
+    hideSectionById(
+        "scheduleSection"
+    );
+
+
+    /*
+     * -----------------------------------------------
+     * Status = HIDE
+     * -----------------------------------------------
+     */
+
+    hideSectionById(
+        "approvalSection"
+    );
+
+}
+
+
+/* =========================================================
+   HELPER — SHOW ELEMENT
+========================================================= */
+
+function showElement(
+    id
+) {
+
+    const element =
+        document.getElementById(
+            id
+        );
+
+    if (
+        !element
+    ) {
+
+        return;
+
+    }
+
+
+    /*
+     * अगर element form-group के अंदर है
+     * तो पूरा form-group दिखाओ।
+     */
+
+    const group =
+        element.closest(
+            ".form-group"
+        );
+
+
+    if (
+        group
+    ) {
+
+        group.classList.remove(
+            "mode-hidden"
+        );
+
+    } else {
+
+        element.classList.remove(
+            "mode-hidden"
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   HELPER — HIDE ELEMENT
+========================================================= */
+
+function hideElement(
+    id
+) {
+
+    const element =
+        document.getElementById(
+            id
+        );
+
+    if (
+        !element
+    ) {
+
+        return;
+
+    }
+
+
+    const group =
+        element.closest(
+            ".form-group"
+        );
+
+
+    if (
+        group
+    ) {
+
+        group.classList.add(
+            "mode-hidden"
+        );
+
+    } else {
+
+        element.classList.add(
+            "mode-hidden"
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   HELPER — HIDE SECTION
+========================================================= */
+
+function hideSectionById(
+    id
+) {
+
+    const element =
+        document.getElementById(
+            id
+        );
+
+    if (
+        !element
+    ) {
+
+        return;
+
+    }
+
+
+    const section =
+        element.closest(
+            ".section"
+        );
+
+
+    if (
+        section
+    ) {
+
+        section.classList.add(
+            "mode-hidden"
+        );
+
+    } else {
+
+        element.classList.add(
+            "mode-hidden"
+        );
+
+    }
+
+}
+
+
+/* =========================================================
+   MODE BUTTON EVENTS
+========================================================= */
+
+modeButtons.forEach(
+    button => {
+
+        button.addEventListener(
+            "click",
+            () => {
+
+                const mode =
+                    button.dataset.mode;
+
+
+                if (
+                    !mode
+                ) {
+
+                    return;
+
+                }
+
+
+                setFormMode(
+                    mode
+                );
+
+            }
+        );
+
+    }
+);
+
+
+/* =========================================================
+   INITIAL MODE
+========================================================= */
+
+/*
+ * Page load पर Full mode.
+ */
+
+window.currentFormMode =
+    "full";
+
+
+/*
+ * DOM ready होने के बाद mode set करें।
+ */
+
+if (
+    modeButtons.length
+) {
+
+    setFormMode(
+        "full"
+    );
+
+}
+
+
+
 /* =========================================================
    INITIAL LOAD
 ========================================================= */
