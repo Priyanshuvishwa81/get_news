@@ -1,7 +1,9 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
 
     <meta
@@ -17,30 +19,36 @@
     >
 
     <style>
+
         /* =========================================================
-           MODE SWITCH
+           FORM MODE SWITCH
         ========================================================== */
 
         .mode-switch {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
             margin-bottom: 20px;
         }
 
         .mode-button {
-            flex: 1;
+            width: 100%;
             padding: 12px 18px;
-            border: 1px solid #d0d0d0;
+            border: 1px solid #d5d5d5;
             border-radius: 8px;
             background: #fff;
+            color: #222;
             cursor: pointer;
             font-size: 14px;
             font-weight: 600;
-            transition: 0.2s;
+            transition:
+                background 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease;
         }
 
         .mode-button:hover {
-            opacity: 0.85;
+            opacity: 0.9;
         }
 
         .mode-button.active {
@@ -49,40 +57,73 @@
             border-color: #111;
         }
 
-        /* Completely hide inactive fields */
+        /*
+         * Mode ke hisaab se fields ko completely hide
+         */
+
         .mode-hidden {
             display: none !important;
         }
 
+
         /* =========================================================
-           APPROVAL + ACTIONS
+           APPROVAL + ACTION BUTTONS
         ========================================================== */
 
         .form-actions {
             display: flex;
             align-items: center;
             gap: 12px;
+            margin-top: 20px;
         }
 
         .approval-action {
             display: flex;
             align-items: center;
-            gap: 7px;
+            gap: 8px;
             margin-right: auto;
             cursor: pointer;
+            user-select: none;
             font-weight: 600;
         }
 
         .approval-action input {
             width: 18px;
             height: 18px;
+            margin: 0;
             cursor: pointer;
         }
+
+
+        /* =========================================================
+           RESPONSIVE
+        ========================================================== */
+
+        @media (max-width: 600px) {
+
+            .mode-switch {
+                grid-template-columns: 1fr;
+            }
+
+            .form-actions {
+                flex-wrap: wrap;
+            }
+
+            .approval-action {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 4px;
+            }
+
+        }
+
     </style>
+
 </head>
 
 
 <body>
+
 
     <!-- =========================================================
          LOGIN PAGE
@@ -97,7 +138,9 @@
 
             <div class="login-header">
 
-                <h1>Login</h1>
+                <h1>
+                    Login
+                </h1>
 
                 <p>
                     Sign in to continue
@@ -177,6 +220,7 @@
     </main>
 
 
+
     <!-- =========================================================
          FORM PAGE
     ========================================================== -->
@@ -187,6 +231,7 @@
     >
 
         <div class="container">
+
 
             <!-- =================================================
                  PAGE HEADER
@@ -210,8 +255,15 @@
                         id="themeToggle"
                         class="theme-button"
                     >
-                        <span id="themeIcon">☾</span>
-                        <span id="themeText">Dark</span>
+
+                        <span id="themeIcon">
+                            ☾
+                        </span>
+
+                        <span id="themeText">
+                            Dark
+                        </span>
+
                     </button>
 
 
@@ -228,11 +280,15 @@
             </header>
 
 
+
             <!-- =================================================
-                 MODE SWITCH
+                 FORM MODE SWITCH
             ================================================== -->
 
-            <div class="mode-switch">
+            <div
+                id="formModeSwitch"
+                class="mode-switch"
+            >
 
                 <button
                     type="button"
@@ -242,6 +298,7 @@
                     Full
                 </button>
 
+
                 <button
                     type="button"
                     class="mode-button"
@@ -249,6 +306,7 @@
                 >
                     Scraper
                 </button>
+
 
                 <button
                     type="button"
@@ -261,8 +319,9 @@
             </div>
 
 
+
             <!-- =================================================
-                 MESSAGE
+                 MESSAGE / TOAST
             ================================================== -->
 
             <div
@@ -277,7 +336,9 @@
                     ✓
                 </div>
 
+
                 <p id="toastText"></p>
+
 
                 <button
                     type="button"
@@ -290,6 +351,7 @@
             </div>
 
 
+
             <!-- =================================================
                  NEWS FORM
             ================================================== -->
@@ -300,11 +362,24 @@
 
 
                     <!-- =================================================
-                         COMMON AREA
-                         These fields stay same in all 3 modes.
+                         COMMON FIELDS
+
+                         Ye fields teenon modes mein visible rahenge:
+
+                         URL
+                         Headline
+                         Image
+                         Image URL
+
+                         Inki values mode switch par reset nahi hongi.
                     ================================================== -->
 
                     <div id="commonFields">
+
+
+                        <!-- =================================================
+                             TOP TWO COLUMN AREA
+                        ================================================== -->
 
                         <div class="top-grid">
 
@@ -318,7 +393,9 @@
                                 <div class="space">
 
 
-                                    <!-- URL -->
+                                    <!-- =================================================
+                                         URL
+                                    ================================================== -->
 
                                     <div class="form-group">
 
@@ -336,7 +413,10 @@
                                     </div>
 
 
-                                    <!-- HEADLINE -->
+
+                                    <!-- =================================================
+                                         HEADLINE
+                                    ================================================== -->
 
                                     <div class="form-group">
 
@@ -352,16 +432,25 @@
                                             placeholder="Enter headline..."
                                         ></textarea>
 
+
                                         <div class="word-counter">
-                                            <span id="headlineWordCount">0</span>/50 words
+
+                                            <span
+                                                id="headlineWordCount"
+                                            >
+                                                0
+                                            </span>
+
+                                            /50 words
+
                                         </div>
 
                                     </div>
 
-
                                 </div>
 
                             </div>
+
 
 
                             <!-- =================================================
@@ -373,7 +462,9 @@
                                 <div class="space">
 
 
-                                    <!-- IMAGE -->
+                                    <!-- =================================================
+                                         IMAGE
+                                    ================================================== -->
 
                                     <div class="form-group">
 
@@ -390,6 +481,7 @@
                                             multiple
                                             hidden
                                         >
+
 
 
                                         <!-- IMAGE PREVIEW -->
@@ -415,6 +507,7 @@
                                                     + Change Image
                                                 </button>
 
+
                                                 <button
                                                     type="button"
                                                     id="clearImageButton"
@@ -426,6 +519,7 @@
                                             </div>
 
                                         </div>
+
 
 
                                         <!-- DROP AREA -->
@@ -461,9 +555,11 @@
                                                 Drop image here
                                             </p>
 
+
                                             <span>
                                                 or click to browse
                                             </span>
+
 
                                             <small>
                                                 PNG, JPG, JPEG, WEBP
@@ -474,7 +570,10 @@
                                     </div>
 
 
-                                    <!-- IMAGE URL -->
+
+                                    <!-- =================================================
+                                         IMAGE URL
+                                    ================================================== -->
 
                                     <div class="form-group">
 
@@ -489,13 +588,13 @@
                                             placeholder="https://example.com/image.jpg&#10;https://example.com/image2.jpg"
                                         ></textarea>
 
+
                                         <p class="help-text">
                                             Multiple image URLs comma ya new
                                             line se add kar sakte hain.
                                         </p>
 
                                     </div>
-
 
                                 </div>
 
@@ -506,13 +605,21 @@
                     </div>
 
 
+
                     <!-- =================================================
                          FULL MODE ONLY
+
+                         Full mein:
+                         - Scraped Info
+                         - Posting Article
+                         - Hashtags
+                         - Schedule
+                         - Current Paused
+                         - Post Paused
                     ================================================== -->
 
                     <div
                         id="fullFields"
-                        class="mode-section"
                     >
 
 
@@ -520,13 +627,17 @@
                              SCRAPED INFO
                         ================================================== -->
 
-                        <section class="section">
+                        <section
+                            id="scrapedInfoSection"
+                            class="section"
+                        >
 
                             <div class="section-header">
 
                                 <h2>
                                     Scraped Info
                                 </h2>
+
 
                                 <button
                                     type="button"
@@ -545,8 +656,8 @@
                             >
 
                                 <textarea
-                                    id="fullScrapedContent"
-                                    name="fullScrapedContent"
+                                    id="scrapedContent"
+                                    name="scrapedContent"
                                     rows="7"
                                     placeholder="Scraped article content..."
                                 ></textarea>
@@ -556,17 +667,22 @@
                         </section>
 
 
+
                         <!-- =================================================
                              POSTING ARTICLE
                         ================================================== -->
 
-                        <section class="section">
+                        <section
+                            id="postingArticleSection"
+                            class="section"
+                        >
 
                             <div class="section-header">
 
                                 <h2>
                                     Posting Article
                                 </h2>
+
 
                                 <button
                                     type="button"
@@ -586,16 +702,18 @@
 
                                 <div class="space-small">
 
+
                                     <div class="form-group">
 
                                         <textarea
-                                            id="fullInfo"
-                                            name="fullInfo"
+                                            id="info"
+                                            name="info"
                                             rows="12"
                                             placeholder="Write posting article..."
                                         ></textarea>
 
                                     </div>
+
 
 
                                     <div class="form-group">
@@ -620,17 +738,22 @@
                         </section>
 
 
+
                         <!-- =================================================
                              SCHEDULE
                         ================================================== -->
 
-                        <section class="section">
+                        <section
+                            id="scheduleSectionWrapper"
+                            class="section"
+                        >
 
                             <div class="section-header">
 
                                 <h2>
                                     Schedule Date and Time
                                 </h2>
+
 
                                 <button
                                     type="button"
@@ -663,11 +786,15 @@
                         </section>
 
 
+
                         <!-- =================================================
                              FULL MODE STATUS
                         ================================================== -->
 
-                        <section class="section">
+                        <section
+                            id="statusSection"
+                            class="section"
+                        >
 
                             <div class="section-header">
 
@@ -675,10 +802,11 @@
                                     Status
                                 </h2>
 
+
                                 <button
                                     type="button"
                                     class="show-hide-button"
-                                    data-target="statusSection"
+                                    data-target="statusContent"
                                 >
                                     Hide
                                 </button>
@@ -687,11 +815,12 @@
 
 
                             <div
-                                id="statusSection"
+                                id="statusContent"
                                 class="section-content"
                             >
 
                                 <div class="status-grid">
+
 
                                     <label class="status-checkbox">
 
@@ -708,6 +837,7 @@
                                     </label>
 
 
+
                                     <label class="status-checkbox">
 
                                         <input
@@ -722,6 +852,7 @@
 
                                     </label>
 
+
                                 </div>
 
                             </div>
@@ -731,16 +862,28 @@
                     </div>
 
 
+
                     <!-- =================================================
                          SCRAPER MODE ONLY
+                         
+                         Scraper mein:
+                         - URL
+                         - Headline
+                         - Image
+                         - Image URL
+                         - Scraped Content
+                         - Approval
                     ================================================== -->
 
                     <div
                         id="scraperFields"
-                        class="mode-section mode-hidden"
+                        class="mode-hidden"
                     >
 
-                        <section class="section">
+                        <section
+                            id="scraperArticleSection"
+                            class="section"
+                        >
 
                             <div class="section-header">
 
@@ -756,8 +899,7 @@
                                 <div class="form-group">
 
                                     <textarea
-                                        id="scrapedContent"
-                                        name="scrapedContent"
+                                        id="scraperContent"
                                         rows="12"
                                         placeholder="Scraped article content..."
                                     ></textarea>
@@ -771,16 +913,28 @@
                     </div>
 
 
+
                     <!-- =================================================
                          ARTICLE MODE ONLY
+                         
+                         Article mein:
+                         - URL
+                         - Headline
+                         - Image
+                         - Image URL
+                         - Article
+                         - Approval
                     ================================================== -->
 
                     <div
                         id="articleFields"
-                        class="mode-section mode-hidden"
+                        class="mode-hidden"
                     >
 
-                        <section class="section">
+                        <section
+                            id="articleSection"
+                            class="section"
+                        >
 
                             <div class="section-header">
 
@@ -796,8 +950,7 @@
                                 <div class="form-group">
 
                                     <textarea
-                                        id="info"
-                                        name="info"
+                                        id="articleContent"
                                         rows="14"
                                         placeholder="Write article..."
                                     ></textarea>
@@ -811,8 +964,12 @@
                     </div>
 
 
+
                     <!-- =================================================
                          ACTIONS
+                         
+                         Approval:
+                         [✓] Approved    Reset    Submit
                     ================================================== -->
 
                     <div class="form-actions">
@@ -820,7 +977,10 @@
 
                         <!-- APPROVAL -->
 
-                        <label class="approval-action">
+                        <label
+                            class="approval-action"
+                            for="approved"
+                        >
 
                             <input
                                 type="checkbox"
@@ -835,6 +995,7 @@
                         </label>
 
 
+
                         <!-- RESET -->
 
                         <button
@@ -844,6 +1005,7 @@
                         >
                             Reset
                         </button>
+
 
 
                         <!-- SUBMIT -->
@@ -856,7 +1018,6 @@
                             Submit
                         </button>
 
-
                     </div>
 
                 </div>
@@ -868,409 +1029,215 @@
     </main>
 
 
+
     <!-- =========================================================
-         JAVASCRIPT
+         MODE SWITCH JS
+         
+         IMPORTANT:
+         Main app.js alag file mein rahega.
+
+         Ye sirf 3-mode UI ko control karega.
     ========================================================== -->
 
     <script>
 
-        /* =========================================================
-           CURRENT MODE
-        ========================================================== */
+        document.addEventListener(
+            "DOMContentLoaded",
+            () => {
 
-        let currentMode = "full";
-
-
-        /* =========================================================
-           ELEMENTS
-        ========================================================== */
-
-        const modeButtons =
-            document.querySelectorAll(".mode-button");
-
-        const commonFields =
-            document.getElementById("commonFields");
-
-        const fullFields =
-            document.getElementById("fullFields");
-
-        const scraperFields =
-            document.getElementById("scraperFields");
-
-        const articleFields =
-            document.getElementById("articleFields");
+                const modeButtons =
+                    document.querySelectorAll(
+                        ".mode-button"
+                    );
 
 
-        /* =========================================================
-           MODE SWITCH
-        ========================================================== */
-
-        modeButtons.forEach(button => {
-
-            button.addEventListener("click", () => {
-
-                const mode =
-                    button.dataset.mode;
-
-                currentMode = mode;
+                const commonFields =
+                    document.getElementById(
+                        "commonFields"
+                    );
 
 
-                /* Remove active from all buttons */
-
-                modeButtons.forEach(btn => {
-
-                    btn.classList.remove("active");
-
-                });
+                const fullFields =
+                    document.getElementById(
+                        "fullFields"
+                    );
 
 
-                /* Add active to selected button */
+                const scraperFields =
+                    document.getElementById(
+                        "scraperFields"
+                    );
 
-                button.classList.add("active");
+
+                const articleFields =
+                    document.getElementById(
+                        "articleFields"
+                    );
+
+
+                /*
+                 * Current mode
+                 */
+
+                let currentMode =
+                    "full";
+
+
+                /*
+                 * Make current mode globally available
+                 * so app.js can use it if needed.
+                 */
+
+                window.currentFormMode =
+                    currentMode;
 
 
                 /* =================================================
-                   HIDE EVERYTHING FIRST
+                   SHOW / HIDE MODE
                 ================================================== */
 
-                commonFields.classList.add("mode-hidden");
+                function switchMode(
+                    mode
+                ) {
 
-                fullFields.classList.add("mode-hidden");
+                    currentMode =
+                        mode;
 
-                scraperFields.classList.add("mode-hidden");
 
-                articleFields.classList.add("mode-hidden");
+                    window.currentFormMode =
+                        mode;
 
 
-                /* =================================================
-                   SHOW SELECTED MODE
-                ================================================== */
+                    /*
+                     * Hide mode-specific areas first
+                     */
 
-                if (mode === "full") {
+                    fullFields.classList.add(
+                        "mode-hidden"
+                    );
 
-                    commonFields.classList.remove("mode-hidden");
 
-                    fullFields.classList.remove("mode-hidden");
+                    scraperFields.classList.add(
+                        "mode-hidden"
+                    );
 
-                }
 
+                    articleFields.classList.add(
+                        "mode-hidden"
+                    );
 
-                if (mode === "scraper") {
 
-                    commonFields.classList.remove("mode-hidden");
+                    /*
+                     * Common fields are always visible
+                     *
+                     * URL
+                     * Headline
+                     * Image
+                     * Image URL
+                     */
 
-                    scraperFields.classList.remove("mode-hidden");
+                    commonFields.classList.remove(
+                        "mode-hidden"
+                    );
 
-                }
 
+                    /*
+                     * Show selected mode
+                     */
 
-                if (mode === "article") {
+                    if (
+                        mode === "full"
+                    ) {
 
-                    commonFields.classList.remove("mode-hidden");
+                        fullFields.classList.remove(
+                            "mode-hidden"
+                        );
 
-                    articleFields.classList.remove("mode-hidden");
-
-                }
-
-            });
-
-        });
-
-
-        /* =========================================================
-           FORM SUBMIT
-        ========================================================== */
-
-        const newsForm =
-            document.getElementById("newsForm");
-
-
-        newsForm.addEventListener("submit", async event => {
-
-            event.preventDefault();
-
-
-            const sourceUrl =
-                document.getElementById("sourceUrl").value.trim();
-
-            const headline =
-                document.getElementById("headline").value.trim();
-
-            const imageLinks =
-                document.getElementById("imageLinks").value.trim();
-
-            const approved =
-                document.getElementById("approved").checked;
-
-
-            /*
-             * Common data
-             */
-
-            const data = {
-
-                sourceUrl,
-
-                headline,
-
-                imageLinks,
-
-                approved,
-
-            };
-
-
-            /*
-             * FULL
-             */
-
-            if (currentMode === "full") {
-
-                data.scrapedContent =
-                    document
-                        .getElementById("fullScrapedContent")
-                        .value
-                        .trim();
-
-                data.info =
-                    document
-                        .getElementById("fullInfo")
-                        .value
-                        .trim();
-
-                data.hashtags =
-                    document
-                        .getElementById("hashtags")
-                        .value
-                        .trim();
-
-                data.scheduleAt =
-                    document
-                        .getElementById("scheduleAt")
-                        .value;
-
-                data.currentPaused =
-                    document
-                        .getElementById("currentPaused")
-                        .checked;
-
-                data.postPaused =
-                    document
-                        .getElementById("postPaused")
-                        .checked;
-
-            }
-
-
-            /*
-             * SCRAPER
-             */
-
-            if (currentMode === "scraper") {
-
-                data.scrapedContent =
-                    document
-                        .getElementById("scrapedContent")
-                        .value
-                        .trim();
-
-            }
-
-
-            /*
-             * ARTICLE
-             */
-
-            if (currentMode === "article") {
-
-                data.info =
-                    document
-                        .getElementById("info")
-                        .value
-                        .trim();
-
-            }
-
-
-            console.log(
-                "SUBMIT MODE:",
-                currentMode
-            );
-
-            console.log(
-                "SUBMIT DATA:",
-                data
-            );
-
-
-            /*
-             * =====================================================
-             * YAHAN AAP APNA EXISTING API/FETCH CODE RAKH SAKTE HAIN
-             * =====================================================
-             *
-             * Example:
-             *
-             * await fetch("/api/news", {
-             *     method: "POST",
-             *     headers: {
-             *         "Content-Type": "application/json"
-             *     },
-             *     body: JSON.stringify(data)
-             * });
-             *
-             */
-
-
-        });
-
-
-        /* =========================================================
-           RESET
-        ========================================================== */
-
-        document
-            .getElementById("resetButton")
-            .addEventListener("click", () => {
-
-                newsForm.reset();
-
-                currentMode = "full";
-
-
-                modeButtons.forEach(button => {
-
-                    button.classList.remove("active");
-
-                });
-
-
-                document
-                    .querySelector('[data-mode="full"]')
-                    .classList.add("active");
-
-
-                commonFields.classList.remove("mode-hidden");
-
-                fullFields.classList.remove("mode-hidden");
-
-                scraperFields.classList.add("mode-hidden");
-
-                articleFields.classList.add("mode-hidden");
-
-            });
-
-
-        /* =========================================================
-           HEADLINE WORD COUNTER
-        ========================================================== */
-
-        const headline =
-            document.getElementById("headline");
-
-        const headlineWordCount =
-            document.getElementById("headlineWordCount");
-
-
-        if (headline) {
-
-            headline.addEventListener("input", () => {
-
-                const text =
-                    headline.value.trim();
-
-                const words =
-                    text
-                        ? text.split(/\s+/).length
-                        : 0;
-
-                headlineWordCount.textContent =
-                    words;
-
-            });
-
-        }
-
-
-        /* =========================================================
-           EXISTING SHOW / HIDE SECTIONS
-        ========================================================== */
-
-        document
-            .querySelectorAll(".show-hide-button")
-            .forEach(button => {
-
-                button.addEventListener("click", () => {
-
-                    const targetId =
-                        button.dataset.target;
-
-                    const target =
-                        document.getElementById(targetId);
-
-                    if (!target) {
-                        return;
                     }
 
 
-                    const hidden =
-                        target.style.display === "none";
+                    if (
+                        mode === "scraper"
+                    ) {
 
-
-                    if (hidden) {
-
-                        target.style.display = "";
-
-                        button.textContent = "Hide";
-
-                    } else {
-
-                        target.style.display = "none";
-
-                        button.textContent = "Show";
+                        scraperFields.classList.remove(
+                            "mode-hidden"
+                        );
 
                     }
 
-                });
 
-            });
+                    if (
+                        mode === "article"
+                    ) {
 
+                        articleFields.classList.remove(
+                            "mode-hidden"
+                        );
 
-        /* =========================================================
-           PASSWORD SHOW / HIDE
-        ========================================================== */
-
-        const passwordToggle =
-            document.getElementById("passwordToggle");
-
-        const password =
-            document.getElementById("password");
+                    }
 
 
-        if (passwordToggle && password) {
+                    /*
+                     * Active button
+                     */
 
-            passwordToggle.addEventListener("click", () => {
+                    modeButtons.forEach(
+                        button => {
 
-                if (password.type === "password") {
+                            button.classList.toggle(
+                                "active",
+                                button.dataset.mode === mode
+                            );
 
-                    password.type = "text";
-
-                    passwordToggle.textContent =
-                        "Hide";
-
-                } else {
-
-                    password.type = "password";
-
-                    passwordToggle.textContent =
-                        "Show";
+                        }
+                    );
 
                 }
 
-            });
 
-        }
+                /*
+                 * Button click
+                 */
+
+                modeButtons.forEach(
+                    button => {
+
+                        button.addEventListener(
+                            "click",
+                            () => {
+
+                                switchMode(
+                                    button.dataset.mode
+                                );
+
+                            }
+                        );
+
+                    }
+                );
+
+
+                /*
+                 * Default = Full
+                 */
+
+                switchMode(
+                    "full"
+                );
+
+            }
+        );
 
     </script>
+
+
+
+    <!-- =========================================================
+         EXISTING APP JS
+    ========================================================== -->
+
+    <script src="app.js"></script>
 
 </body>
 
